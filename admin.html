@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<style>
+body{font-family:Arial;background:#f3f4f6;padding:10px}
+#login{max-width:400px;margin:auto;background:#fff;padding:20px;border-radius:10px}
+#dash{display:none}
+table{width:100%;background:#fff;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:6px}
+th{background:#4f46e5;color:#fff}
+button{padding:6px;border:none;border-radius:5px;color:#fff;margin:2px}
+.process{background:#f59e0b}
+.done{background:#16a34a}
+.invoice{background:#2563eb}
+@media(max-width:768px){
+  table,thead,tbody,tr,td{display:block}
+  th{display:none}
+  td{padding-left:50%}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h3>Admin Login</h3>
+  <input id="user" placeholder="Username">
+  <input id="pass" type="password" placeholder="Password">
+  <button onclick="login()" style="background:#4f46e5">Login</button>
+</div>
+
+<div id="dash">
+  <h2>Dashboard Order</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Customer</th><th>Layanan</th><th>Status</th><th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyjvCofI3WG-pg_0AuvkynnUDIDZ-tIbWEDGrWDefACWoZs3tfX8nqVP8MejuznYv3s/exec';
+
+function login(){
+  if(user.value === 'admin' && pass.value === 'joki123'){
+    login.style.display='none';
+    dash.style.display='block';
+    loadOrders();
+  } else {
+    alert('Login gagal');
+  }
+}
+
+function loadOrders(){
+  fetch(SCRIPT_URL)
+    .then(r=>r.json())
+    .then(data=>{
+      rows.innerHTML='';
+      data.forEach(o=>{
+        rows.innerHTML += `
+        <tr>
+          <td>${o.orderId}</td>
+          <td>${o.customer}</td>
+          <td>${o.service}</td>
+          <td>${o.status}</td>
+          <td>
+            <button class="process" onclick="updateStatus('${o.orderId}','Dalam Pengerjaan')">Accept</button>
+            <button class="done" onclick="updateStatus('${o.orderId}','Selesai')">Selesai</button>
+            <button class="invoice" onclick="window.open('${SCRIPT_URL}?invoice=${o.orderId}')">Invoice</button>
+          </td>
+        </tr>`;
+      });
+    });
+}
+
+function updateStatus(id,status){
+  fetch(SCRIPT_URL,{
+    method:'POST',
+    body:JSON.stringify({orderId:id,status})
+  }).then(loadOrders);
+}
+
+setInterval(loadOrders,5000);
+</script>
+
+</body>
+</html>
