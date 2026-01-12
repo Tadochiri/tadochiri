@@ -63,36 +63,42 @@
 </form>
 
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyjvCofI3WG-pg_0AuvkynnUDIDZ-tIbWEDGrWDefACWoZs3tfX8nqVP8MejuznYv3s/exec';
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyPu1rrAjxdQjmxMBVT74fGIMpfyi-LNw3uEHruRx5j5JqoeO87zmRU6AaStri6ty06/exec;
 
-const orderId = 'ORD-' + Date.now();
-document.getElementById('orderId').value = orderId;
-
-document.getElementById('orderForm').addEventListener('submit', e => {
+document.getElementById("orderForm").addEventListener("submit", function(e){
   e.preventDefault();
 
-  const options = [...document.querySelectorAll('input[type=checkbox]:checked')]
-    .map(o => o.value).join(', ');
+  const data = {
+    nama: document.getElementById("nama").value,
+    layanan: document.getElementById("layanan").value,
+    opsi: [...document.querySelectorAll("input[name='opsi']:checked")].map(o=>o.value).join(", "),
+    start: document.getElementById("start").value,
+    end: document.getElementById("end").value,
+    harga: document.getElementById("harga").value,
+    pembayaran: document.getElementById("pembayaran").value,
+    detail: document.getElementById("detail").value
+  };
 
   fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({
-      orderId,
-      customer: customer.value,
-      service: service.value,
-      options,
-      startDate: startDate.value,
-      endDate: endDate.value,
-      price: price.value,
-      payment: payment.value,
-      detail: detail.value,
-      status: 'Menunggu Konfirmasi'
-    })
-  }).then(() => {
-    alert('Order berhasil dikirim');
-    location.reload();
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  })
+  .then(res => res.text())
+  .then(txt => {
+    alert("Order berhasil dikirim");
+    e.target.reset();
+  })
+  .catch(err => {
+    alert("Gagal kirim order");
+    console.error(err);
   });
 });
+</script>
+
 </script>
 
 </body>
